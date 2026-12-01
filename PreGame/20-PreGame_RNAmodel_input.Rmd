@@ -32,7 +32,7 @@ library(sctransform)
 
 
 # Load cd8t obj
-load("/cluster/projects/aokigroup/t138390uhn/scRNAseq_ALCL_FFPE/data/Seurat_objects/subclustering_2603/normal_CD8T_subclustering_res0.1.Rdata")
+load("/cluster/projects/xxx/scRNAseq_ALCL_FFPE/data/Seurat_objects/subclustering_2603/normal_CD8T_subclustering_res0.1.Rdata")
 
 table(cd8t@meta.data$cd8t_celltype)
 # exhausted CD8      NK / gdT TCF7+GZMA+CD8 
