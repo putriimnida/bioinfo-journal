@@ -50,7 +50,7 @@ fastqc -o fastqc_out \
   /cluster/projects/xxx/01.RawData/CAF2_10/*.fq.gz \ #lowreads
   /cluster/projects/xxx/01.RawData/HTSL_3/*.fq.gz #normal sample with high reads
 ```
-
+If the sequencing depth from the FastQC result is fine but the detected genes are low, try check each unmapped reads and check if those unmapped reads could be match to some other reference.
 
 
 
