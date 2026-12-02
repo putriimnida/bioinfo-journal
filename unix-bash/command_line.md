@@ -17,3 +17,19 @@ Check permissions:
 ```bash
 ls -l
 ```
+
+## sbatch
+Add an email address in sbatch script to automatically notify you when a job begins, ends, or fails, so that you don't need to check the Slurm queue status manually.
+```bash
+#!/bin/bash
+#SBATCH --partition=gpu
+#SBATCH --account=lab_gpu
+#SBATCH --gres=gpu:1
+#SBATCH --time=2-00:00:00
+#SBATCH --mem=128G
+#SBATCH --cpus-per-task=4
+#SBATCH -N 1
+#SBATCH -o %x-%j.out
+#SBATCH --mail-user=your.email@uhn.ca
+#SBATCH --mail-type=BEGIN,END,FAIL 
+```
