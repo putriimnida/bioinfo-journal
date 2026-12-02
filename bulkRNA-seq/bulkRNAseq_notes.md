@@ -40,8 +40,8 @@ Source: Novogene MD5 manual
 
 
 
-
-# FastQC on the raw reads
+# Check why some samples have significantly low detected genes
+## Run FastQC on the raw reads
 get a .html report for reads quality, possible contamination etc
 ```bash
 module load fastqc
@@ -51,6 +51,80 @@ fastqc -o fastqc_out \
   /cluster/projects/xxx/01.RawData/HTSL_3/*.fq.gz #normal sample with high reads
 ```
 If the sequencing depth from the FastQC result is fine but the detected genes are low, try check each unmapped reads and check if those unmapped reads could be match to some other reference.
+
+## Check unmapped reads in the STAR output log file
+```bash
+grep -A 4 "UNMAPPED READS:" /cluster/projects/xxxx/processed_GRCh38_cellranger/RNA_aligned/CAF2_2_Log.final.out
+
+
+# iCAF2_2_Log.final.out
+                                  UNMAPPED READS:
+  Number of reads unmapped: too many mismatches |       0
+       % of reads unmapped: too many mismatches |       0.00%
+            Number of reads unmapped: too short |       19339492
+                 % of reads unmapped: too short |       92.08%
+
+# CAF2_1_Log.final.out
+                                  UNMAPPED READS:
+  Number of reads unmapped: too many mismatches |       0
+       % of reads unmapped: too many mismatches |       0.00%
+            Number of reads unmapped: too short |       21246062
+                 % of reads unmapped: too short |       92.59%
+
+# CAF2_2_Log.final.out
+                                  UNMAPPED READS:
+  Number of reads unmapped: too many mismatches |       0
+       % of reads unmapped: too many mismatches |       0.00%
+            Number of reads unmapped: too short |       23002747
+                 % of reads unmapped: too short |       92.99%
+
+
+less /cluster/projects/xxxx/processed_GRCh38_cellranger/RNA_aligned/CAF2_2_Log.final.out
+                          Number of input reads |       24736051
+                      Average input read length |       300
+                                    UNIQUE READS:
+                   Uniquely mapped reads number |       1175393
+                        Uniquely mapped reads % |       4.75%
+                          Average mapped length |       255.51
+                       Number of splices: Total |       1339875
+            Number of splices: Annotated (sjdb) |       1325321
+                       Number of splices: GT/AG |       1320122
+                       Number of splices: GC/AG |       10347
+                       Number of splices: AT/AC |       824
+               Number of splices: Non-canonical |       8582
+                      Mismatch rate per base, % |       3.57%
+                         Deletion rate per base |       0.10%
+                        Deletion average length |       1.89
+                        Insertion rate per base |       0.08%
+                       Insertion average length |       2.30
+                             MULTI-MAPPING READS:
+        Number of reads mapped to multiple loci |       539243
+             % of reads mapped to multiple loci |       2.18%
+        Number of reads mapped to too many loci |       10557
+             % of reads mapped to too many loci |       0.04%
+                                  UNMAPPED READS:
+  Number of reads unmapped: too many mismatches |       0
+       % of reads unmapped: too many mismatches |       0.00%
+            Number of reads unmapped: too short |       23002747
+                 % of reads unmapped: too short |       92.99%
+                Number of reads unmapped: other |       8111
+                     % of reads unmapped: other |       0.03%
+                                  CHIMERIC READS:
+                       Number of chimeric reads |       0
+                            % of chimeric reads |       0.00%
+```
+Log Metric	
+% of reads unmapped: too short	
+Meaning the aligned portion of the read did not meet the minimum length threshold (default is two-thirds of the read length).	
+Common causes are residual sequencing adapters, low-quality read ends, or wrong reference genome.
+
+## Troubleshoot unmapped reads with BLAST
+```{bash}
+head -n 100 CAF2_1_Unmapped.out.mate1 | awk 'NR%4==1 {print ">"substr($0,2)} NR%4==2 {print $0}' > CAF2_1_blast.fasta
+cat CAF2_1_blast.fasta
+```
+Paste the 25 reads into NCBI BLAST and it shows "mus musculus"
+Question: Does the experiment involve co-culture?
 
 
 
