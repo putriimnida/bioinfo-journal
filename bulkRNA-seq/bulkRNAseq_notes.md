@@ -123,8 +123,20 @@ Common causes are residual sequencing adapters, low-quality read ends, or wrong 
 head -n 100 CAF2_1_Unmapped.out.mate1 | awk 'NR%4==1 {print ">"substr($0,2)} NR%4==2 {print $0}' > CAF2_1_blast.fasta
 cat CAF2_1_blast.fasta
 ```
-Paste the 25 reads into NCBI BLAST and it shows "mus musculus"
-Question: Does the experiment involve co-culture?
+Paste the 25 reads into NCBI BLAST and it shows "mus musculus". Question: Does the experiment involve co-culture or PDX? If yes, then consider adding a mouse genome reference.
+
+In a standard FASTQ file, every single read takes up 4 lines:
+1. Line 1: Sequence header (starts with @)
+2. Line 2: The actual DNA/RNA bases (A, T, C, G)
+3. Line 3: A separator (+)
+4. Line 4: Quality scores for each base
+
+Changing the number of reads you want to subset must be a multiple 4
+Example:
+for 25 reads: use head -n 100
+for 10 reads: use head -n 40
+for 100 reads: use head -n 400
+
 
 
 
