@@ -53,6 +53,12 @@ fastqc -o fastqc_out \
 If the sequencing depth from the FastQC result is fine but the detected genes are low, try check each unmapped reads and check if those unmapped reads could be match to some other reference.
 
 ## Check unmapped reads in the STAR output log file
+Unmapped reads are sequencing reads that could not be aligned to the reference genome under the current alignment settings. STAR reports these in Log.final.out.
+
+Categories of Unmapped Reads in STAR
+- Unmapped: too short: The matched sequence length (or score) is shorter than your minimum alignment length threshold, so STAR filters the read out.
+- Unmapped: too many mismatches: STAR finds potential alignment seeds, but the read has more base mismatches (or indels) than allowed by your mismatch filter.
+- Unmapped: other: Reads that fail to map for reasons other than length or mismatch count, most commonly because no valid anchor seeds are found or seeds map too many times. 
 ```bash
 grep -A 4 "UNMAPPED READS:" /cluster/projects/xxxx/processed_GRCh38_cellranger/RNA_aligned/CAF2_2_Log.final.out
 
