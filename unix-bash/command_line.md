@@ -33,3 +33,14 @@ Add an email address in sbatch script to automatically notify you when a job beg
 #SBATCH --mail-user=your.email@uhn.ca
 #SBATCH --mail-type=BEGIN,END,FAIL 
 ```
+
+## Partition
+### gpu
+Use the GPU partition for sbatch jobs when the memory needed is less than 128G (or check the available memory). Although our analysis/tools don’t require a GPU, the GPU partition still helps us run jobs faster because it is less busy and also uses CPUs per task.
+And whenever the himem and veryhimem partition queues are busy, try using the GPU partition for an interactive session:
+```bash
+srun --partition=gpu --account=lab_gpu --gres=gpu:1 --time=05:00:00 --mem=128G --cpus-per-task=4 --pty bash
+```
+
+### gpu_short
+
