@@ -21,7 +21,12 @@ That makes it useful for checking that a file arrived intact.
 cat MD5.txt        # prints the whole file
 less MD5.txt       # scroll through it (best for big files)
 md5sum MD5.txt     # calculate the checksum
-md5sum -c MD5.txt   
+md5sum -c MD5.txt
+
+# if no MD5.txt available, do:
+md5sum samplename.bam
+cat samplename.bam.md5
+# the two hashes must match
 ```
 With -c, each file is reported as OK or FAILED.
 One caveat: MD5 is fine for catching accidental corruption. 
