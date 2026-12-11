@@ -33,6 +33,50 @@ One caveat: MD5 is fine for catching accidental corruption.
 It's no longer considered secure against deliberate tampering, because people can create two different files with the same MD5. 
 For security-sensitive checks, use SHA-256 (sha256sum).
 
+## check MD5 using sbatch
+If you have many samples and no MD5.txt is available, it could be a hassle to check MD5 one by one using `md5sum` and `cat`
+Check them using the `for` loop below:
+```bash
+#!/bin/bash
+#SBATCH --partition=veryhimem
+#SBATCH --job-name=md5check
+#SBATCH --gres=gpu:1
+#SBATCH --time=02:00:00
+#SBATCH --mem=90G
+#SBATCH --cpus-per-task=4
+#SBATCH -N 1
+#SBATCH --output=md5check_%j.out
+
+DATADIR=/cluster/projects/labgroup/datasets        
+OUT=$SLURM_SUBMIT_DIR/md5_check.tsv
+
+echo -e "sample\texpected\tcomputed\tstatus" > "$OUT"
+
+for bam in "$DATADIR"/*/*.bam; do
+    sample=$(basename "$bam" .bam)
+    md5file="$bam.md5"
+
+    if [[ ! -f "$md5file" ]]; then
+        echo -e "$sample\tNA\tNA\tMISSING_MD5" >> "$OUT"
+        continue
+    fi
+
+    expected=$(awk '{print tolower($1)}' "$md5file" | tr -d '\r')
+    computed=$(md5sum "$bam" | awk '{print $1}')
+
+    if [[ "$expected" == "$computed" ]]; then
+        status="OK"
+    else
+        status="MISMATCH"
+    fi
+
+    echo -e "$sample\t$expected\t$computed\t$status" >> "$OUT"
+done
+
+echo "Done. Summary:"
+cut -f4 "$OUT" | tail -n +2 | sort | uniq -c
+```
+
 ## for Windows users
 - Double click "MD5-win.exe", click OK on the popped window
 - Click "Verify sums" and choose "MD5.txt" in data_release folder, then click OK
@@ -149,6 +193,8 @@ for 100 reads: use head -n 400
 
 I pasted the 25 reads into NCBI BLAST, and it showed "Mus musculus". Question: Does the experiment involve co-culture or PDX? If yes, then consider adding a mouse genome reference.
 Another solution to consider is submitting the CAF sample for troubleshooting re-prep. If it still comes out mouse, then it can be concluded that the samples were originally contaminated.
+
+
 
 
 
