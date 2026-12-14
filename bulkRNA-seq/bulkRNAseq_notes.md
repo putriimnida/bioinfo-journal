@@ -87,6 +87,20 @@ Green indicates checking pass
 
 Source: Novogene MD5 manual
 
+# Check available reference genome
+First, better to check in /cluster/tools/data/ 
+No need to rush to download the reference genome
+Make sure the reference ver is compatible with the reference used by the seq tool
+e.g. GRCh37 by Illumina vs other GRCh versions
+```bash
+samtools view -H samplename.bam | grep "^@SQ" | head -3
+
+# output:
+# @SQ     SN:chr1 LN:249250666
+# @SQ     SN:chr2 LN:243199334
+# @SQ     SN:chr3 LN:198022467
+```
+Chromosome names: GRCh37 usually uses 1, 2, X, Y, and MT, whereas hg19 typically adds a chr prefix (chr1, chr2, chrX, chrY, chrM)
 
 
 # Check why some samples have significantly low detected genes
