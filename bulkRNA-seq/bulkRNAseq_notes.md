@@ -103,6 +103,69 @@ samtools view -H samplename.bam | grep "^@SQ" | head -3
 Chromosome names: GRCh37 usually uses 1, 2, X, Y, and MT, whereas hg19 typically adds a chr prefix (chr1, chr2, chrX, chrY, chrM)
 
 
+# QC: TPM, detected genes, and MT fraction per sample
+```{r}
+library(ggplot2)
+
+# Read featureCounts output, keeping the annotation columns for now
+fc <- read.table("/cluster/projects/xxx/exonic/counts.unstranded.txt", header = TRUE, row.names = 1,
+                 comment.char = "#", check.names = FALSE)
+
+annot <- fc[, 1:5]     # Chr, Start, End, Strand, Length
+cts   <- as.matrix(fc[, -(1:5)])
+colnames(cts) <- sub("\\.sort\\.bam$", "", basename(colnames(cts)))
+head(colnames(cts))     
+
+
+# Mitochondrial genes: Chr column is "chrM" (or "MT"), repeated per exon, e.g. "chrM;chrM"
+mito <- grepl("^(chrM|MT)(;|$)", annot$Chr)
+sum(mito)                     
+# [1] 13
+# 13 mito genes found
+
+# Clean count sample names
+colnames(cts) <- sub("\\.sort(\\.bam)?$", "", basename(colnames(cts)))
+
+# Set Excel row names
+meta_dir <- "/cluster/projects/xxx/QC"
+sample_info <- read_excel(file.path(meta_dir, "metadata.xlsx"))   
+sample_info <- as.data.frame(sample_info)
+head(sample_info)
+
+rownames(sample_info) <- trimws(as.character(sample_info$Sample_name))
+setdiff(colnames(cts), rownames(sample_info))  
+#character(0)
+
+# build the QC table with the clean names
+qc <- data.frame(
+  sample   = colnames(cts),
+  total    = colSums(cts) / 1e6,
+  detected = colSums(cts > 0),
+  mito_pct = 100 * colSums(cts[mito, , drop = FALSE]) / colSums(cts)
+)
+
+# Add Celltype as the group
+qc$group <- sample_info[qc$sample, "Celltype"]
+table(qc$group)                
+
+
+# Plots
+p_total <- ggplot(qc, aes(sample, total, fill = group)) +
+  geom_col() + labs(x = NULL, y = "total counts (million)", title = "total counts per sample") +
+  theme_classic() + theme(axis.text.x = element_text(angle = 90, vjust = 0.5, hjust = 1, size = 8))
+p_total
+
+p_detected <- ggplot(qc, aes(sample, detected, fill = group)) +
+  geom_col() + labs(x = NULL, y = "detected genes", title = "detected genes per sample") +
+  theme_classic() + theme(axis.text.x = element_text(angle = 90, vjust = 0.5, hjust = 1, size = 8))
+p_detected
+
+p_mito <- ggplot(qc, aes(sample, mito_pct, fill = group)) +
+  geom_col() + labs(x = NULL, y = "mitochondrial counts (%)", title = "mitochondrial fraction per sample") +
+  theme_classic() + theme(axis.text.x = element_text(angle = 90, vjust = 0.5, hjust = 1, size = 8))
+p_mito
+```
+
 # Check why some samples have significantly low detected genes
 ## Run FastQC on the raw reads
 get a .html report for reads quality, possible contamination etc
