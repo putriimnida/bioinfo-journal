@@ -33,6 +33,10 @@ Add an email address in sbatch script to automatically notify you when a job beg
 #SBATCH --mail-user=your.email@uhn.ca
 #SBATCH --mail-type=BEGIN,END,FAIL 
 ```
+Use scontrol to modify a job's time limit, though most of the time it's only doable when it's not running yet. If it is running already, you'll need an admin's permission.
+```bash
+scontrol update jobid=<job_id> TimeLimit=<new_timelimit>
+```
 
 ## Partition
 ### gpu
