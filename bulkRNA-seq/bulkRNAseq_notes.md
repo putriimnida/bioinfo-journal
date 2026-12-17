@@ -272,6 +272,11 @@ I pasted the 25 reads into NCBI BLAST, and it showed "Mus musculus". Question: D
 Another solution to consider is submitting the CAF sample for troubleshooting re-prep. If it still comes out mouse, then it can be concluded that the samples were originally contaminated.
 
 
+## Low total counts 
+Notes:
+bulkRNA-seq of a cell line sample treated with CAR can have a high % of dead cells, thus affecting the total counts per sample.
+
+
 
 
 
